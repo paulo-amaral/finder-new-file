@@ -55,6 +55,8 @@ plist "$APPEX/Contents/Info.plist" FinderNewFileExtension "$ID.extension" 'XPC!'
 
 codesign --force --sign - --entitlements Extension.entitlements "$APPEX"
 codesign --force --sign - "$APP"
+# Without LaunchServices registration the extension disappears after a few minutes.
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -R -trusted "$APP"
 # Right after a rebuild pluginkit can drop the registration, so check and retry.
 tries=0
 until pluginkit -m -p com.apple.FinderSync | grep -q "$ID.extension"; do
