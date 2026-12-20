@@ -1,2 +1,9 @@
 .DS_Store
 dist/
+.env
+.env.*
+*.pem
+*.p12
+*.p8
+*.key
+*.mobileprovision

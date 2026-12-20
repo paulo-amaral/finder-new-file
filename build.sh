@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds "Finder New File.app", installs it in ~/Applications and enables its Finder extension.
 # "./build.sh test" only runs the tests.
+# "./build.sh build" only compiles and signs into dist/, without installing (used by CI).
 set -eu
 cd "$(dirname "$0")"
 
@@ -12,7 +13,8 @@ fi
 
 ID=io.github.paulo-amaral.findernewfile
 NAME="Finder New File"
-APP="$HOME/Applications/$NAME.app"
+if [ "${1:-}" = build ]; then OUT=dist; else OUT="$HOME/Applications"; fi
+APP="$OUT/$NAME.app"
 APPEX="$APP/Contents/PlugIns/FinderNewFile.appex"
 TARGET="$(uname -m)-apple-macos14.0"
 
@@ -37,7 +39,7 @@ plist() { # path, executable, identifier, package type, extra keys
 PLIST
 }
 
-pkill -f "$APPEX/Contents/MacOS/" || true
+[ "$OUT" = dist ] || pkill -f "$APPEX/Contents/MacOS/" || true
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APPEX/Contents/MacOS" "$APPEX/Contents/Resources"
 
@@ -55,6 +57,7 @@ plist "$APPEX/Contents/Info.plist" FinderNewFileExtension "$ID.extension" 'XPC!'
 
 codesign --force --sign - --entitlements Extension.entitlements "$APPEX"
 codesign --force --sign - "$APP"
+[ "$OUT" != dist ] || exit 0
 # Without LaunchServices registration the extension disappears after a few minutes.
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -R -trusted "$APP"
 # Right after a rebuild pluginkit can drop the registration, so check and retry.
