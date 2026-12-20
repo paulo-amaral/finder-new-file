@@ -23,6 +23,9 @@ final class FinderSync: FIFinderSync {
         }
         let menu = NSMenu()
         let root = NSMenuItem(title: NSLocalizedString("New File", comment: ""), action: nil, keyEquivalent: "")
+        // A colored icon: Finder draws template symbols black, even on a dark menu.
+        root.image = Bundle.main.image(forResource: "AppIcon")
+        root.image?.size = NSSize(width: 16, height: 16)
         root.submenu = submenu
         menu.addItem(root)
         return menu

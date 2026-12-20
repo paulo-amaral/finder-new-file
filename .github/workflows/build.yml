@@ -18,3 +18,24 @@ jobs:
           persist-credentials: false
       - run: ./build.sh test
       - run: ./build.sh build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FinderNewFile
+          path: dist/FinderNewFile.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: FinderNewFile
+      - run: |
+          shasum -a 256 FinderNewFile.zip > FinderNewFile.zip.sha256
+          gh release create "$GITHUB_REF_NAME" FinderNewFile.zip FinderNewFile.zip.sha256 --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
